@@ -1,0 +1,44 @@
+.root {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 512px) minmax(0, 1fr);
+}
+
+.shaderPlaceholder {
+  min-height: 100dvh;
+}
+
+.heroGraphic {
+  width: calc(100% + 48px);
+  height: 0;
+  margin: -64px -24px 0 -24px;
+  padding-bottom: 75%;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroGraphicImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.heroGraphicText {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .root {
+    display: block;
+  }
+
+  .shaderPlaceholder {
+    display: none;
+  }
+}

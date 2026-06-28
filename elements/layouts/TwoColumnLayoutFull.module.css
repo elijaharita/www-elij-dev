@@ -12,13 +12,11 @@
 .left {
   width: 100%;
   max-width: 768px;
-  box-shadow: 1px 0 0 0 var(--theme-border);
   align-self: stretch;
 
   @media (max-width: 1024px) {
     display: none;
     max-width: auto;
-    box-shadow: none;
   }
 }
 
