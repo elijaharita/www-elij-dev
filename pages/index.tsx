@@ -16,6 +16,10 @@ type HeroSceneRenderer = {
 const DEFAULT_HERO_SCENE_KEY: HeroSceneKey = 'rainier';
 const HERO_CANVAS_WIDTH = 40;
 const HERO_CANVAS_HEIGHT = 30;
+const HERO_MOUNTAIN_FOREGROUND_SRC = '/mount-rainier-snow-cutout.webp';
+const HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_X = 0.5;
+const HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_Y_FROM_BOTTOM = 0.5;
+const HERO_MOUNTAIN_FOREGROUND_COVER_ZOOM = 1.0;
 const HERO_REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HERO_SCENE_KEY_BY_TIME_ZONE: Record<string, HeroSceneKey> = {
   'America/Los_Angeles': 'rainier',
@@ -42,6 +46,11 @@ precision mediump float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_sceneKey;
+uniform sampler2D u_mountainForeground;
+uniform vec2 u_mountainForegroundResolution;
+uniform vec2 u_mountainForegroundAnchor;
+uniform float u_mountainForegroundZoom;
+uniform float u_mountainForegroundReady;
 varying vec2 v_uv;
 
 float hash12(vec2 p) {
@@ -90,11 +99,6 @@ float ridgedFbm(vec2 p) {
   return total;
 }
 
-float gaussian(float value, float center, float width) {
-  float x = (value - center) / width;
-  return exp(-0.5 * x * x);
-}
-
 float temporalShimmer(vec2 uv, float timeSeconds, float sceneSeed) {
   vec2 pixelCell = floor(uv * u_resolution);
   float phase = hash12(pixelCell + sceneSeed) * 6.2831853;
@@ -136,42 +140,21 @@ float volumetricSunShaft(vec2 uv, vec2 sunUv, float timeSeconds, float sceneSeed
   return scatter / 9.0;
 }
 
-float mountainHeight(float x, float sceneSeed) {
-  float broadApron = gaussian(x, 0.370, 0.430);
-  float westShoulder = gaussian(x, 0.185, 0.220);
-  float eastShoulder = gaussian(x, 0.535, 0.280);
-  float summitDome = gaussian(x, 0.345, 0.145);
-  float summitTable = 1.0 - smoothstep(0.050, 0.165, abs(x - 0.350));
-  float eastRidge = gaussian(x, 0.455, 0.135);
-  float ridgeNoise = (fbm(vec2(x * 14.0, sceneSeed + 2.5)) - 0.5) * 0.017;
-  float height = 0.030 + broadApron * 0.120 + westShoulder * 0.115 + eastShoulder * 0.105 + summitDome * 0.265 + summitTable * 0.080 + eastRidge * 0.045;
+vec3 gradeDistantForeground(vec3 foregroundColor, vec3 lightColor, vec3 hazeColor) {
+  vec3 warmHazeLight = mix(hazeColor, lightColor, 0.62);
+  vec3 warmTint = mix(vec3(1.0), warmHazeLight, 0.22);
 
-  return clamp(height + ridgeNoise, 0.0, 0.62);
+  return foregroundColor * warmTint;
 }
 
-vec3 renderMountain(vec2 uv, float mountainMask, float height, float sceneSeed, float timeSeconds) {
-  float leftHeight = mountainHeight(uv.x - 0.012, sceneSeed);
-  float rightHeight = mountainHeight(uv.x + 0.012, sceneSeed);
-  float slope = clamp((leftHeight - rightHeight) * 8.0, -1.0, 1.0);
-  float ridgeDetail = fbm(vec2(uv.x * 26.0, uv.y * 25.0) + sceneSeed);
-  float light = clamp(0.54 + slope * 0.28 + ridgeDetail * 0.13, 0.0, 1.0);
-  vec3 rock = mix(vec3(0.27, 0.29, 0.29), vec3(0.49, 0.48, 0.43), light);
+vec2 coverTextureUv(vec2 uv, vec2 canvasResolution, vec2 textureResolution, vec2 anchor, float zoom) {
+  vec2 safeTextureResolution = max(textureResolution, vec2(1.0));
+  float coverScale = max(canvasResolution.x / safeTextureResolution.x, canvasResolution.y / safeTextureResolution.y) * max(zoom, 1.0);
+  vec2 visibleTextureUvSize = canvasResolution / (safeTextureResolution * coverScale);
+  vec2 safeAnchor = clamp(anchor, vec2(0.0), vec2(1.0));
+  vec2 textureUvStart = mix(vec2(0.0), vec2(1.0) - visibleTextureUvSize, safeAnchor);
 
-  float relativeElevation = clamp(uv.y / max(height, 0.001), 0.0, 1.0);
-  float snowNoise = fbm(vec2(uv.x * 23.0, uv.y * 17.0) + sceneSeed + 4.0);
-  float summitMass = 1.0 - smoothstep(0.090, 0.315, abs(uv.x - 0.350));
-  float summitSnow = smoothstep(0.700 + (snowNoise - 0.5) * 0.065, 0.820 + (snowNoise - 0.5) * 0.045, relativeElevation) * summitMass;
-  float glacierElevation = smoothstep(0.440, 0.760, relativeElevation) * (1.0 - smoothstep(0.900, 1.000, relativeElevation));
-  float westGlacier = gaussian(uv.x, 0.270 + (uv.y - 0.300) * 0.035, 0.018) * glacierElevation * summitMass;
-  float centralGlacier = gaussian(uv.x, 0.350 + (uv.y - 0.280) * 0.025, 0.022) * glacierElevation;
-  float eastGlacier = gaussian(uv.x, 0.455 - (uv.y - 0.260) * 0.040, 0.026) * glacierElevation * smoothstep(0.18, 0.44, height);
-  float snowMask = mountainMask * clamp(summitSnow + westGlacier * 0.38 + centralGlacier * 0.34 + eastGlacier * 0.28, 0.0, 1.0);
-  float snowLight = clamp(light + temporalShimmer(uv, timeSeconds, sceneSeed + 23.0) * 0.110, 0.0, 1.0);
-  vec3 snow = mix(vec3(0.74, 0.79, 0.80), vec3(0.98, 0.96, 0.88), snowLight);
-
-  float lowerHaze = smoothstep(0.18, 0.0, uv.y);
-  vec3 mountainColor = mix(rock, snow, snowMask);
-  return mix(mountainColor, vec3(0.56, 0.59, 0.57), lowerHaze * 0.18);
+  return textureUvStart + uv * visibleTextureUvSize;
 }
 
 vec3 renderRainierScene(vec2 uv, vec2 pixel) {
@@ -204,16 +187,14 @@ vec3 renderRainierScene(vec2 uv, vec2 pixel) {
   color = mix(color, vec3(1.0, 0.80, 0.43), sunDisk);
   color = mix(color, vec3(1.0, 0.96, 0.78), sunCore);
 
-  float height = mountainHeight(uv.x, sceneSeed);
-  float mountainFoot = smoothstep(0.025, 0.125, height);
-  float mountainMask = smoothstep(height + 0.018, height - 0.018, uv.y) * mountainFoot;
-  vec3 mountainColor = renderMountain(uv, mountainMask, height, sceneSeed, u_time);
-  float mountainHaze = mountainMask * (0.34 + smoothstep(0.18, 0.66, uv.y) * 0.26);
-  mountainColor = mix(mountainColor, hazeColor, mountainHaze);
-  color = mix(color, mountainColor, mountainMask);
-
   float horizonHaze = exp(-uv.y * 6.0) * 0.28;
   color = mix(color, hazeColor, horizonHaze);
+
+  vec2 mountainForegroundUv = coverTextureUv(uv, u_resolution, u_mountainForegroundResolution, u_mountainForegroundAnchor, u_mountainForegroundZoom);
+  vec4 mountainForeground = texture2D(u_mountainForeground, mountainForegroundUv);
+  vec3 foregroundLight = vec3(1.0, 0.76, 0.44);
+  vec3 distantForeground = gradeDistantForeground(mountainForeground.rgb, foregroundLight, hazeColor);
+  color = mix(color, distantForeground, mountainForeground.a * u_mountainForegroundReady);
 
   return clamp(color, 0.0, 1.0);
 }
@@ -246,6 +227,29 @@ function getHeroSceneId(sceneKey: HeroSceneKey): number {
   }
 }
 
+function loadHeroImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Failed to load hero image: ${src}`));
+    image.src = src;
+  });
+}
+
+function drawHeroImageCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, canvasWidth: number, canvasHeight: number) {
+  const imageWidth = Math.max(image.naturalWidth, 1);
+  const imageHeight = Math.max(image.naturalHeight, 1);
+  const coverZoom = Math.max(HERO_MOUNTAIN_FOREGROUND_COVER_ZOOM, 1);
+  const coverScale = Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight) * coverZoom;
+  const drawWidth = imageWidth * coverScale;
+  const drawHeight = imageHeight * coverScale;
+  const drawX = (canvasWidth - drawWidth) * HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_X;
+  const drawY = (canvasHeight - drawHeight) * (1 - HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_Y_FROM_BOTTOM);
+
+  ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+}
+
 function createHeroShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -274,26 +278,14 @@ function renderFallbackHeroScene(canvas: HTMLCanvasElement) {
   ctx.fillStyle = 'rgba(230, 230, 224, 0.65)';
   ctx.fillRect(0, 12, canvas.width, 6);
 
-  ctx.fillStyle = '#6f7370';
-  ctx.beginPath();
-  ctx.moveTo(0, canvas.height);
-  ctx.lineTo(7, 19);
-  ctx.lineTo(13, 10);
-  ctx.lineTo(18, 17);
-  ctx.lineTo(28, canvas.height);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#ece9df';
-  ctx.beginPath();
-  ctx.moveTo(10, 15);
-  ctx.lineTo(13, 10);
-  ctx.lineTo(16, 15);
-  ctx.closePath();
-  ctx.fill();
+  loadHeroImage(HERO_MOUNTAIN_FOREGROUND_SRC)
+    .then((image) => {
+      drawHeroImageCover(ctx, image, canvas.width, canvas.height);
+    })
+    .catch(() => {});
 }
 
-function createHeroSceneRenderer(canvas: HTMLCanvasElement, sceneKey: HeroSceneKey): HeroSceneRenderer | null {
+function createHeroSceneRenderer(canvas: HTMLCanvasElement, sceneKey: HeroSceneKey, mountainForegroundImage: HTMLImageElement | null): HeroSceneRenderer | null {
   const gl = canvas.getContext('webgl', {
     alpha: false,
     antialias: false,
@@ -349,24 +341,63 @@ function createHeroSceneRenderer(canvas: HTMLCanvasElement, sceneKey: HeroSceneK
     return null;
   }
 
+  const mountainForegroundTexture = gl.createTexture();
+  if (!mountainForegroundTexture) {
+    gl.deleteBuffer(positionBuffer);
+    gl.deleteProgram(program);
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    return null;
+  }
+
+  gl.bindTexture(gl.TEXTURE_2D, mountainForegroundTexture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+  if (mountainForegroundImage) {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mountainForegroundImage);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  } else {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+  }
+
   const resolutionUniform = gl.getUniformLocation(program, 'u_resolution');
   const timeUniform = gl.getUniformLocation(program, 'u_time');
   const sceneKeyUniform = gl.getUniformLocation(program, 'u_sceneKey');
+  const mountainForegroundUniform = gl.getUniformLocation(program, 'u_mountainForeground');
+  const mountainForegroundResolutionUniform = gl.getUniformLocation(program, 'u_mountainForegroundResolution');
+  const mountainForegroundAnchorUniform = gl.getUniformLocation(program, 'u_mountainForegroundAnchor');
+  const mountainForegroundZoomUniform = gl.getUniformLocation(program, 'u_mountainForegroundZoom');
+  const mountainForegroundReadyUniform = gl.getUniformLocation(program, 'u_mountainForegroundReady');
   const sceneId = getHeroSceneId(sceneKey);
+  const mountainForegroundReady = mountainForegroundImage ? 1 : 0;
+  const mountainForegroundWidth = mountainForegroundImage?.naturalWidth ?? 1;
+  const mountainForegroundHeight = mountainForegroundImage?.naturalHeight ?? 1;
 
   return {
     renderFrame(timeSeconds: number) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, mountainForegroundTexture);
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
       gl.enableVertexAttribArray(positionAttribute);
       gl.vertexAttribPointer(positionAttribute, 2, gl.FLOAT, false, 0, 0);
       if (resolutionUniform) gl.uniform2f(resolutionUniform, canvas.width, canvas.height);
       if (timeUniform) gl.uniform1f(timeUniform, timeSeconds);
       if (sceneKeyUniform) gl.uniform1f(sceneKeyUniform, sceneId);
+      if (mountainForegroundUniform) gl.uniform1i(mountainForegroundUniform, 0);
+      if (mountainForegroundResolutionUniform) gl.uniform2f(mountainForegroundResolutionUniform, mountainForegroundWidth, mountainForegroundHeight);
+      if (mountainForegroundAnchorUniform) gl.uniform2f(mountainForegroundAnchorUniform, HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_X, HERO_MOUNTAIN_FOREGROUND_COVER_ANCHOR_Y_FROM_BOTTOM);
+      if (mountainForegroundZoomUniform) gl.uniform1f(mountainForegroundZoomUniform, HERO_MOUNTAIN_FOREGROUND_COVER_ZOOM);
+      if (mountainForegroundReadyUniform) gl.uniform1f(mountainForegroundReadyUniform, mountainForegroundReady);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     },
     dispose() {
+      gl.deleteTexture(mountainForegroundTexture);
       gl.deleteBuffer(positionBuffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertexShader);
@@ -382,30 +413,41 @@ function HeroSceneCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const renderer = createHeroSceneRenderer(canvas, getBrowserHeroSceneKey());
-    if (!renderer) {
-      renderFallbackHeroScene(canvas);
-      return;
-    }
-
-    const reducedMotion = window.matchMedia?.(HERO_REDUCED_MOTION_QUERY).matches ?? false;
-    const startedAt = window.performance.now();
+    let isDisposed = false;
+    let renderer: HeroSceneRenderer | null = null;
     let animationFrame = 0;
 
-    renderer.renderFrame(0);
+    const setupRenderer = async () => {
+      const mountainForegroundImage = await loadHeroImage(HERO_MOUNTAIN_FOREGROUND_SRC).catch(() => null);
+      if (isDisposed) return;
 
-    if (!reducedMotion) {
-      const animate = (timestamp: number) => {
-        renderer.renderFrame((timestamp - startedAt) / 1000);
+      renderer = createHeroSceneRenderer(canvas, getBrowserHeroSceneKey(), mountainForegroundImage);
+      if (!renderer) {
+        renderFallbackHeroScene(canvas);
+        return;
+      }
+
+      const reducedMotion = window.matchMedia?.(HERO_REDUCED_MOTION_QUERY).matches ?? false;
+      const startedAt = window.performance.now();
+
+      renderer.renderFrame(0);
+
+      if (!reducedMotion) {
+        const animate = (timestamp: number) => {
+          renderer?.renderFrame((timestamp - startedAt) / 1000);
+          animationFrame = window.requestAnimationFrame(animate);
+        };
+
         animationFrame = window.requestAnimationFrame(animate);
-      };
+      }
+    };
 
-      animationFrame = window.requestAnimationFrame(animate);
-    }
+    setupRenderer();
 
     return () => {
+      isDisposed = true;
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      renderer.dispose();
+      renderer?.dispose();
     };
   }, []);
 
