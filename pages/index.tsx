@@ -95,12 +95,27 @@ float gaussian(float value, float center, float width) {
   return exp(-0.5 * x * x);
 }
 
+float temporalShimmer(vec2 uv, float timeSeconds, float sceneSeed) {
+  vec2 pixelCell = floor(uv * u_resolution);
+  float phase = hash12(pixelCell + sceneSeed) * 6.2831853;
+  float speed = mix(0.85, 1.95, hash12(pixelCell + sceneSeed + 13.0));
+  float pixelWave = sin(timeSeconds * speed + phase) * 0.5 + 0.5;
+  float fieldWave = fbm(uv * vec2(18.0, 12.0) + vec2(timeSeconds * 0.070, -timeSeconds * 0.044) + sceneSeed);
+
+  return (pixelWave * 0.55 + fieldWave * 0.45) * 2.0 - 1.0;
+}
+
 float cloudDensity(vec2 uv, float timeSeconds, float sceneSeed) {
-  vec2 drift = vec2(timeSeconds * 0.020, -timeSeconds * 0.004);
+  vec2 baseAdvection = vec2(timeSeconds * -0.038, sin(timeSeconds * 0.070 + sceneSeed) * 0.008);
+  vec2 billowAdvection = vec2(timeSeconds * -0.024, cos(timeSeconds * 0.061 + sceneSeed) * 0.006);
+  vec2 evolution = vec2(sin(timeSeconds * 0.090 + sceneSeed) * 0.32, cos(timeSeconds * 0.078 + sceneSeed) * 0.24);
+  float densityWaver = sin(timeSeconds * 0.220 + uv.x * 5.0 + uv.y * 3.0 + sceneSeed) * 0.055;
   float lowBand = smoothstep(0.25, 0.42, uv.y) * (1.0 - smoothstep(0.72, 0.92, uv.y));
-  float base = fbm(vec2(uv.x * 3.2, uv.y * 7.0) + drift + sceneSeed);
-  float billow = ridgedFbm(vec2(uv.x * 5.8, uv.y * 10.0) - drift * 1.7 + sceneSeed + 8.0);
-  float density = smoothstep(0.46, 0.82, base * 0.72 + billow * 0.48 - (1.0 - lowBand) * 0.65);
+  vec2 baseUv = uv + baseAdvection;
+  vec2 billowUv = uv + billowAdvection;
+  float base = fbm(vec2(baseUv.x * 3.2, baseUv.y * 7.0) + evolution + sceneSeed);
+  float billow = ridgedFbm(vec2(billowUv.x * 5.8, billowUv.y * 10.0) + evolution.yx * 0.6 + sceneSeed + 8.0);
+  float density = smoothstep(0.46 + densityWaver, 0.82 + densityWaver * 0.4, base * 0.72 + billow * 0.48 - (1.0 - lowBand) * 0.65);
 
   return clamp(density * lowBand, 0.0, 1.0);
 }
@@ -134,7 +149,7 @@ float mountainHeight(float x, float sceneSeed) {
   return clamp(height + ridgeNoise, 0.0, 0.62);
 }
 
-vec3 renderMountain(vec2 uv, float mountainMask, float height, float sceneSeed) {
+vec3 renderMountain(vec2 uv, float mountainMask, float height, float sceneSeed, float timeSeconds) {
   float leftHeight = mountainHeight(uv.x - 0.012, sceneSeed);
   float rightHeight = mountainHeight(uv.x + 0.012, sceneSeed);
   float slope = clamp((leftHeight - rightHeight) * 8.0, -1.0, 1.0);
@@ -151,7 +166,8 @@ vec3 renderMountain(vec2 uv, float mountainMask, float height, float sceneSeed) 
   float centralGlacier = gaussian(uv.x, 0.350 + (uv.y - 0.280) * 0.025, 0.022) * glacierElevation;
   float eastGlacier = gaussian(uv.x, 0.455 - (uv.y - 0.260) * 0.040, 0.026) * glacierElevation * smoothstep(0.18, 0.44, height);
   float snowMask = mountainMask * clamp(summitSnow + westGlacier * 0.38 + centralGlacier * 0.34 + eastGlacier * 0.28, 0.0, 1.0);
-  vec3 snow = mix(vec3(0.74, 0.79, 0.80), vec3(0.98, 0.96, 0.88), light);
+  float snowLight = clamp(light + temporalShimmer(uv, timeSeconds, sceneSeed + 23.0) * 0.110, 0.0, 1.0);
+  vec3 snow = mix(vec3(0.74, 0.79, 0.80), vec3(0.98, 0.96, 0.88), snowLight);
 
   float lowerHaze = smoothstep(0.18, 0.0, uv.y);
   vec3 mountainColor = mix(rock, snow, snowMask);
@@ -164,7 +180,9 @@ vec3 renderRainierScene(vec2 uv, vec2 pixel) {
   vec2 sunUv = sunPixel / u_resolution;
   float sunDistance = length(pixel - sunPixel);
   float sunDisk = smoothstep(4.45, 3.55, sunDistance);
-  float sunGlow = exp(-sunDistance * 0.085);
+  float sunCore = smoothstep(3.50, 2.65, sunDistance);
+  float sunPulse = 1.0 + sin(u_time * 1.100 + sceneSeed) * 0.070 + temporalShimmer(uv, u_time, sceneSeed + 5.0) * smoothstep(16.0, 4.0, sunDistance) * 0.055;
+  float sunGlow = exp(-sunDistance * 0.085) * sunPulse;
 
   vec3 hazeColor = vec3(0.72, 0.73, 0.70);
   vec3 skyLow = vec3(0.48, 0.51, 0.53);
@@ -178,16 +196,18 @@ vec3 renderRainierScene(vec2 uv, vec2 pixel) {
   vec3 cloudShadow = vec3(0.42, 0.44, 0.44);
   vec3 cloudLit = vec3(0.73, 0.72, 0.67);
   vec3 cloudColor = mix(cloudShadow, cloudLit, cloudLight);
+  cloudColor *= 1.0 + temporalShimmer(uv, u_time, sceneSeed + 11.0) * cloud * cloudLight * 0.100;
 
   float shaft = volumetricSunShaft(uv, sunUv, u_time, sceneSeed);
   color = mix(color, cloudColor, cloud * 0.74);
   color += vec3(1.0, 0.66, 0.30) * (sunGlow * 0.34 + shaft * sunGlow * 0.58);
   color = mix(color, vec3(1.0, 0.80, 0.43), sunDisk);
+  color = mix(color, vec3(1.0, 0.96, 0.78), sunCore);
 
   float height = mountainHeight(uv.x, sceneSeed);
   float mountainFoot = smoothstep(0.025, 0.125, height);
   float mountainMask = smoothstep(height + 0.018, height - 0.018, uv.y) * mountainFoot;
-  vec3 mountainColor = renderMountain(uv, mountainMask, height, sceneSeed);
+  vec3 mountainColor = renderMountain(uv, mountainMask, height, sceneSeed, u_time);
   float mountainHaze = mountainMask * (0.34 + smoothstep(0.18, 0.66, uv.y) * 0.26);
   mountainColor = mix(mountainColor, hazeColor, mountainHaze);
   color = mix(color, mountainColor, mountainMask);
