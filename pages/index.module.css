@@ -11,3 +11,34 @@
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+
+.socialLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--theme-text);
+}
+
+.socialIcon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  &:hover {
+    transform: scale(1.2);
+  }
+}
+
+.socialCaption {
+  margin-left: 1.5rem;
+  cursor: default;
+  opacity: 0.2;
+  user-select: none;
+}

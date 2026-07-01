@@ -460,3 +460,26 @@ body {
     font-size: 0.75rem;
   }
 }
+
+a {
+  color: var(--theme-primary);
+  text-decoration: none;
+  position: relative;
+  display: inline-block;
+  
+  &:visited {
+    color: default;
+  }
+
+  &::after {
+    content: "";
+    left: 0;
+    right: 0;
+    height: 3px;
+    margin-left: 0.05em;
+    margin-top: -0.4em;
+    margin-right: 0.05em;
+    background: var(--theme-primary);
+    display: block;
+  }
+}

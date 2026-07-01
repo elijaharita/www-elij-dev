@@ -2,10 +2,12 @@ import styles from './index.module.css';
 
 import * as React from 'react';
 
-import { H1, P, Text } from '@elements/type';
+import HandDrawnBluesky from '@elements/icons/social/HandDrawnBluesky';
+import HandDrawnThreads from '@elements/icons/social/HandDrawnThreads';
+import HandDrawnX from '@elements/icons/social/HandDrawnX';
+import DoubleThinAppLayout from '@elements/layouts/DoubleThinAppLayout';
+import { H1, P, Title } from '@elements/type';
 import Page from '@patterns/chrome/Page';
-import TwoColumnLayout from '@root/elements/layouts/TwoColumnLayout';
-import DoubleThinAppLayout from '@root/elements/layouts/DoubleThinAppLayout';
 
 type HeroSceneKey = 'rainier';
 
@@ -26,6 +28,23 @@ const HERO_SCENE_KEY_BY_TIME_ZONE: Record<string, HeroSceneKey> = {
   'America/Los_Angeles': 'rainier',
   'America/Vancouver': 'rainier',
 };
+const SOCIAL_LINKS = [
+  {
+    href: 'https://bsky.app/profile/elij.dev',
+    label: 'Bluesky',
+    Icon: HandDrawnBluesky,
+  },
+  {
+    href: 'https://x.com/elijaharita',
+    label: 'X',
+    Icon: HandDrawnX,
+  },
+  {
+    href: 'https://www.threads.com/@elijah.seedarita',
+    label: 'Threads',
+    Icon: HandDrawnThreads,
+  },
+];
 
 const heroVertexShaderSource = `
 attribute vec2 a_position;
@@ -455,6 +474,23 @@ function HeroSceneCanvas() {
   return <canvas ref={canvasRef} className={styles.heroGraphicImage} width={HERO_CANVAS_WIDTH} height={HERO_CANVAS_HEIGHT} aria-hidden="true" />;
 }
 
+function SocialLinks() {
+  return (
+    <nav className={styles.socialLinks} aria-label="Social links">
+      {SOCIAL_LINKS.map((socialLink) => {
+        const Icon = socialLink.Icon;
+
+        return (
+          <a key={socialLink.href} href={socialLink.href} className={styles.socialLink} target="_blank" rel="noreferrer" aria-label={`${socialLink.label} profile`}>
+            <Icon className={styles.socialIcon} aria-hidden="true" />
+          </a>
+        );
+      })}
+      <span className={styles.socialCaption}>&lt;&lt;&lt; say hi!</span>
+    </nav>
+  );
+}
+
 function HomePage() {
   return (
     <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" isNotOpenSourceExample>
@@ -463,13 +499,16 @@ function HomePage() {
           left={<HeroSceneCanvas />}
           right={
             <div className={styles.heroGraphicText}>
-              <H1 style={{marginTop: '-0.11em'}}>MY BLOG</H1>
+              <Title>elijah seed-arita's</Title>
+              <H1 style={{ marginLeft: '-0.07em' }}>WEBSITE</H1>
               <br />
               <P>
-                i'm a developer from kaua&#x02BB;i
+                sup, i'm a developer from kaua&#x02BB;i, and i am an engineering partner at the very cool <a href="https://internet.dev">INTDEV</a> company in seattle!
               </P>
               <br />
-              <P>here you might find my creations, thoughts, and tutorials...</P>
+              <P>here you might find my creations, thoughts, and tutorials. it's a bit empty right now, but i will be adding content over time!</P> 
+              <br />
+              <SocialLinks />
             </div>
           }
         />
