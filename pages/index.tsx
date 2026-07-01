@@ -2,9 +2,10 @@ import styles from './index.module.css';
 
 import * as React from 'react';
 
-import ThinAppLayout from '@elements/layouts/ThinAppLayout';
-import { Text } from '@elements/type';
+import { H1, P, Text } from '@elements/type';
 import Page from '@patterns/chrome/Page';
+import TwoColumnLayout from '@root/elements/layouts/TwoColumnLayout';
+import DoubleThinAppLayout from '@root/elements/layouts/DoubleThinAppLayout';
 
 type HeroSceneKey = 'rainier';
 
@@ -458,18 +459,20 @@ function HomePage() {
   return (
     <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" isNotOpenSourceExample>
       <main className={styles.root}>
-        <div className={styles.shaderPlaceholder} aria-hidden="true" />
-        <ThinAppLayout style={{ width: '100%' }}>
-          <section className={styles.heroGraphic} aria-label="hero graphic">
-            <HeroSceneCanvas />
+        <DoubleThinAppLayout
+          left={<HeroSceneCanvas />}
+          right={
             <div className={styles.heroGraphicText}>
-              <Text>you are visiting the blog of</Text>
-              <Text>elijah seed-arita</Text>
-              <Text>have a nice day!</Text>
+              <H1 style={{marginTop: '-0.11em'}}>MY BLOG</H1>
+              <br />
+              <P>
+                i'm a developer from kaua&#x02BB;i
+              </P>
+              <br />
+              <P>here you might find my creations, thoughts, and tutorials...</P>
             </div>
-          </section>
-        </ThinAppLayout>
-        <div className={styles.shaderPlaceholder} aria-hidden="true" />
+          }
+        />
       </main>
     </Page>
   );

@@ -442,9 +442,9 @@ body {
   --type-scale-fixed-tiny: 12px;
   --type-scale-fixed-label: 10px;
 
-  --font-family: -apple-system, BlinkMacSystemFont, helvetica neue, helvetica, sans-serif;
   --font-family-mono: 'ServerMono', Consolas, monaco, monospace;
   --font-family-serif: Georgia, Times New Roman, serif;
+  --font-family: var(--font-family-mono);
 
   --theme-border: var(--color-gray-20);
   --theme-primary: var(--color-blue-60);
@@ -454,9 +454,9 @@ body {
   background: var(--theme-background);
   color: var(--theme-text);
   font-variant-numeric: tabular-nums;
-  font-size: 16px;
+  font-size: 1rem;
 
   @media (max-width: 768px) {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
