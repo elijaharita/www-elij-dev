@@ -9,12 +9,14 @@ export interface PageProps {
   title: string;
   description: string;
   url: string;
+  image?: string;
   isNotOpenSourceExample?: boolean;
   children?: React.ReactNode;
 }
 
 export default function Page(props: PageProps) {
   const source = `https://github.com/internet-development/nextjs-css-agent-components/blob/main/pages${props.url.replace('https://wireframes.internet.dev', '')}.tsx`;
+  const image = props.image ?? 'https://intdev-global.s3.us-west-2.amazonaws.com/template-twitter-summary-large.png';
 
   return (
     <>
@@ -29,17 +31,21 @@ export default function Page(props: PageProps) {
         <meta property="og:url" content={props.url} />
         <meta property="og:title" content={props.title} />
         <meta property="og:description" content={props.description} />
-        <meta property="og:image" content="https://intdev-global.s3.us-west-2.amazonaws.com/template-twitter-summary-large.png" />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/webp" />
 
         <meta property="twitter:card" content="summary_large_image" />
         <meta property="twitter:url" content={props.url} />
         <meta property="twitter:title" content={props.title} />
         <meta property="twitter:description" content={props.description} />
-        <meta property="twitter:image" content="https://intdev-global.s3.us-west-2.amazonaws.com/template-twitter-summary-large.png" />
+        <meta property="twitter:image" content={image} />
 
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </Head>
       <img className={styles.pixel} src="https://intdev-global.s3.us-west-2.amazonaws.com/template-app-icon.png" alt="" />
       {props.children}

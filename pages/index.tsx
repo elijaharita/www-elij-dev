@@ -8,6 +8,7 @@ import HandDrawnX from '@elements/icons/social/HandDrawnX';
 import DoubleThinAppLayout from '@elements/layouts/DoubleThinAppLayout';
 import { H1, P, Title } from '@elements/type';
 import Page from '@patterns/chrome/Page';
+import Navigation from '@root/patterns/chrome/Navigation';
 
 type HeroSceneKey = 'rainier';
 
@@ -493,20 +494,24 @@ function SocialLinks() {
 
 function HomePage() {
   return (
-    <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" isNotOpenSourceExample>
+    <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
       <main className={styles.root}>
         <DoubleThinAppLayout
-          left={<HeroSceneCanvas />}
+          left={
+            <div>
+              <HeroSceneCanvas />
+            </div>
+          }
           right={
             <div className={styles.heroGraphicText}>
-              <Title>elijah seed-arita's</Title>
-              <H1 style={{ marginLeft: '-0.07em' }}>WEBSITE</H1>
+              <Title style={{ marginLeft: '-0.005em' }}>elijah seed-arita's</Title>
+              <H1 style={{ marginLeft: '-0.03em' }}>WEBSITE</H1>
               <br />
               <P>
                 sup, i'm a developer from kaua&#x02BB;i, and i am an engineering partner at the very cool <a href="https://internet.dev">INTDEV</a> company in seattle!
               </P>
               <br />
-              <P>here you might find my creations, thoughts, and tutorials. it's a bit empty right now, but i will be adding content over time!</P> 
+              <P>here you might find my creations, thoughts, and tutorials. it's a bit empty right now, but i will be adding content over time!</P>
               <br />
               <SocialLinks />
             </div>
@@ -515,10 +520,6 @@ function HomePage() {
       </main>
     </Page>
   );
-}
-
-export async function getServerSideProps() {
-  return { props: {} };
 }
 
 export default HomePage;
