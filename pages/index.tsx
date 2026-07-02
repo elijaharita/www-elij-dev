@@ -2,6 +2,8 @@ import styles from './index.module.css';
 
 import * as React from 'react';
 
+import * as Posts from '@common/posts';
+import PostPreview from '@components/PostPreview';
 import HandDrawnBluesky from '@elements/icons/social/HandDrawnBluesky';
 import HandDrawnThreads from '@elements/icons/social/HandDrawnThreads';
 import HandDrawnX from '@elements/icons/social/HandDrawnX';
@@ -492,7 +494,7 @@ function SocialLinks() {
   );
 }
 
-function HomePage() {
+function HomePage(props) {
   return (
     <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
       <main className={styles.root}>
@@ -500,6 +502,17 @@ function HomePage() {
           left={
             <div>
               <HeroSceneCanvas />
+              {props.posts.length ? (
+                <>
+                  <br />
+                  {props.posts.map((post) => (
+                    <React.Fragment key={post.id}>
+                      <PostPreview post={post} />
+                      <br />
+                    </React.Fragment>
+                  ))}
+                </>
+              ) : null}
             </div>
           }
           right={
@@ -520,6 +533,16 @@ function HomePage() {
       </main>
     </Page>
   );
+}
+
+export async function getStaticProps() {
+  const posts = await Posts.getBlogPostPreviews();
+
+  return {
+    props: {
+      posts,
+    },
+  };
 }
 
 export default HomePage;

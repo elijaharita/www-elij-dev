@@ -448,7 +448,7 @@ body {
 
   --theme-border: var(--color-gray-20);
   --theme-primary: var(--color-blue-60);
-  --theme-text: var(--color-black-100);
+  --theme-text: var(--color-gray-90);
 
   font-family: var(--font-family);
   background: var(--theme-background);
