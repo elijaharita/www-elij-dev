@@ -5,8 +5,10 @@ import * as React from 'react';
 export default function TwoColumnLayout(props) {
   return (
     <div className={styles.root}>
-      {props.sidebar ? <div className={styles.left}>{props.sidebar}</div> : null}
-      <div className={styles.right}>{props.children}</div>
+      <div className={styles.layout}>
+        {props.sidebar ? <div className={styles.left}>{props.sidebar}</div> : null}
+        <div className={styles.right}>{props.children}</div>
+      </div>
     </div>
   );
 }

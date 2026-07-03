@@ -1,7 +1,9 @@
 .root {
   position: relative;
-  display: block;
-  text-decoration: none;
+
+  &:hover {
+    z-index: 1;
+  }
 
   &:hover .title {
     background: var(--theme-input-active);
@@ -9,8 +11,13 @@
 
   &:hover .previewImage {
     opacity: 1;
-    visibility: visible;
+    z-index: 2;
   }
+}
+
+.link {
+  display: block;
+  text-decoration: none;
 }
 
 .title {
@@ -21,15 +28,13 @@
 }
 
 .previewImage {
-  position: absolute;
-  top: 0;
-  right: calc(100% + var(--two-column-layout-gap, 72px));
-  width: var(--two-column-layout-sidebar-width, 12em);
+  position: relative;
+  width: 100%;
   height: auto;
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
   transition: 200ms ease all;
+  z-index: 0;
 }
 
 @media (max-width: 768px) {

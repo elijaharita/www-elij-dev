@@ -7,14 +7,13 @@ import PostPreview from '@components/PostPreview';
 import HandDrawnBluesky from '@elements/icons/social/HandDrawnBluesky';
 import HandDrawnThreads from '@elements/icons/social/HandDrawnThreads';
 import HandDrawnX from '@elements/icons/social/HandDrawnX';
-import DoubleThinAppLayout from '@elements/layouts/DoubleThinAppLayout';
+import AppLayout from '@elements/layouts/AppLayout';
+import SectionWithAside from '@elements/sections/SectionWithAside';
 import Stack from '@elements/layouts/Stack';
-import { H1, P, Text, Title } from '@elements/type';
+import { H1, P } from '@elements/type';
 import Page from '@patterns/chrome/Page';
-import Navigation from '@root/patterns/chrome/Navigation';
 import Rule from '@root/elements/marks/Rule';
-import Inline from '@root/elements/layouts/Inline';
-import TwoColumnLayout from '@root/elements/layouts/TwoColumnLayout';
+import WideAppLayout from '@root/elements/layouts/WideAppLayout';
 
 type HeroSceneKey = 'rainier';
 
@@ -501,48 +500,43 @@ function HomePage(props) {
   return (
     <Page title="elijah's website" description="The personal blog of Elijah Seed-Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
       <main className={styles.root}>
-        <TwoColumnLayout
-          children={
-            <Stack gap={9}>
+        <WideAppLayout>
+          <Stack gap={9}>
+            <SectionWithAside
+              aside={
+                <Stack gap={8}>
+                  <Stack gap={7}>
+                    <SocialLinks />
+                    <Stack>
+                      <P style={{ lineHeight: 1 }}>elijah seed-arita's</P>
+                      <H1 style={{ letterSpacing: '0.1em' }}>WEBSITE</H1>
+                    </Stack>
+                  </Stack>
+                  <Rule full variant="double" />
+                  <Stack gap={5}>
+                    <P>resources</P>
+                    <Stack>
+                      <P target="_blank" href="https://internet.dev">
+                        intdev // my company!
+                      </P>
+                      <P target="_blank" href="https://github.com/internet-development/nextjs-css-agent-components">
+                        this site's template
+                      </P>
+                      <P target="_blank" href="https://txt.dev">
+                        this site's cms
+                      </P>
+                    </Stack>
+                  </Stack>
+                </Stack>
+              }
+            >
               <HeroSceneCanvas />
-              {props.posts.length ? (
-                <>
-                  {props.posts.map((post) => (
-                    <React.Fragment key={post.id}>
-                      <PostPreview post={post} />
-                    </React.Fragment>
-                  ))}
-                </>
-              ) : null}
-            </Stack>
-          }
-          sidebar={
-            <Stack gap={8}>
-              <Stack gap={7}>
-                <SocialLinks />
-                <Stack>
-                  <P style={{ lineHeight: 1 }}>elijah seed-arita's</P>
-                  <H1 style={{ letterSpacing: '0.1em' }}>WEBSITE</H1>
-                </Stack>
-              </Stack>
-              <Rule full variant="double" />
-              <Stack gap={5}>
-                <P>resources</P>
-                <Stack>
-                  <P target="_blank" href="https://internet.dev">
-                    intdev // my company!
-                  </P>
-                  <P target="_blank" href="https://github.com/internet-development/nextjs-css-agent-components">
-                    this site's template
-                  </P>
-                  <P target="_blank" href="https://txt.dev">
-                    this site's cms
-                  </P>
-                </Stack>
-              </Stack>
-            </Stack>
-          }
-        />
+            </SectionWithAside>
+            {props.posts.map((post) => (
+              <PostPreview key={post.id} post={post} />
+            ))}
+          </Stack>
+        </WideAppLayout>
       </main>
     </Page>
   );

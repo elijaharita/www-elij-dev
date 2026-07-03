@@ -1,7 +1,9 @@
 .root {
-  --two-column-layout-sidebar-width: 12em;
-  --two-column-layout-gap: 72px;
+  display: flex;
+  justify-content: center;
+}
 
+.layout {
   min-height: calc(100dvh - 48px);
   margin: 0 auto 0 auto;
   padding-block: 64px;
@@ -11,15 +13,19 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: var(--two-column-layout-gap);
+  gap: 72px;
 }
 
 .left {
-  width: var(--two-column-layout-sidebar-width);
-  align-self: stretch;
+  width: 12em;
+  max-width: 32em;
+  min-width: 10em;
+  flex-grow: 1;
+  flex-shrink: 1;
 }
 
 .right {
   width: 32em;
-  align-self: stretch;
+  min-width: 10em;
+  flex-shrink: 1;
 }

@@ -1,0 +1,24 @@
+.root {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 12em minmax(0, 1fr);
+  gap: 72px;
+  align-items: flex-start;
+}
+
+.aside {
+  width: 100%;
+  overflow: visible;
+  height: 0;
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .root {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
