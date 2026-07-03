@@ -1,0 +1,96 @@
+.root {
+  display: inline-flex;
+  flex-direction: row;
+}
+
+.wrap {
+  flex-wrap: wrap;
+}
+
+.gap0 {
+  gap: 0;
+}
+
+.gap1 {
+  gap: 0.0625rem;
+}
+
+.gap2 {
+  gap: 0.125rem;
+}
+
+.gap3 {
+  gap: 0.25rem;
+}
+
+.gap4 {
+  gap: 0.5rem;
+}
+
+.gap5 {
+  gap: 0.75rem;
+}
+
+.gap6 {
+  gap: 1rem;
+}
+
+.gap7 {
+  gap: 1.5rem;
+}
+
+.gap8 {
+  gap: 2rem;
+}
+
+.gap9 {
+  gap: 3rem;
+}
+
+.gap10 {
+  gap: 4rem;
+}
+
+.gap11 {
+  gap: 6rem;
+}
+
+.gap12 {
+  gap: 8rem;
+}
+
+.alignStart {
+  align-items: flex-start;
+}
+
+.alignCenter {
+  align-items: center;
+}
+
+.alignEnd {
+  align-items: flex-end;
+}
+
+.alignStretch {
+  align-items: stretch;
+}
+
+.alignBaseline {
+  align-items: baseline;
+}
+
+.justifyStart {
+  justify-content: flex-start;
+}
+
+.justifyCenter {
+  justify-content: center;
+}
+
+.justifyEnd {
+  justify-content: flex-end;
+}
+
+.justifyBetween {
+  justify-content: space-between;
+}

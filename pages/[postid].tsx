@@ -4,15 +4,16 @@ import * as Posts from '@common/posts';
 import AppLayout from '@elements/layouts/AppLayout';
 import Page from '@patterns/chrome/Page';
 import PostArticle from '@components/PostArticle';
+import ThinAppLayout from '@root/elements/layouts/ThinAppLayout';
 
 function BlogPostPage(props) {
   const description = props.post?.description || props.post?.snippet || 'Writing by Elijah Seed-Arita.';
 
   return (
     <Page title={props.post.title} description={description} url={`https://www.elij.dev/${props.post.id}`} image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
-      <AppLayout>
+      <ThinAppLayout>
         <PostArticle post={props.post} />
-      </AppLayout>
+      </ThinAppLayout>
     </Page>
   );
 }

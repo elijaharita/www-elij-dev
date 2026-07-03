@@ -1,0 +1,14 @@
+.root {
+    text-decoration: none;
+
+    &:hover .title {
+        background: var(--theme-input-active);
+    }
+}
+
+.title {
+    text-decoration: none;
+    color: var(--theme-text);
+    text-transform: lowercase;
+    background: var(--theme-foreground);
+}

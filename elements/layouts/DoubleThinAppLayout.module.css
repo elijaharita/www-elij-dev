@@ -1,19 +1,22 @@
 .root {
   min-height: calc(100dvh - 48px);
-  max-width: 1024px;
-  margin: 64px auto;
-
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-block: 64px;
+  padding-inline: 24px;
+  
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 72px;
 
-  @media (max-width: 1024px) {
+  @media (max-width: 64rem) {
     display: flex;
     flex-direction: column;
     gap: 64px;
-    max-width: 512px;
+    max-width: 32rem;
   }
 }
 
 .column {
-  padding: 0 24px;
+  max-width: 32rem;
 }

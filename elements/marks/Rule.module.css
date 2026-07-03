@@ -1,0 +1,15 @@
+.root {
+  width: 4rem;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--theme-text);
+}
+
+.double {
+  height: 2px;
+  border-bottom: 1px solid var(--theme-text);
+}
+
+.full {
+  width: 100%;
+}

@@ -8,9 +8,13 @@ import HandDrawnBluesky from '@elements/icons/social/HandDrawnBluesky';
 import HandDrawnThreads from '@elements/icons/social/HandDrawnThreads';
 import HandDrawnX from '@elements/icons/social/HandDrawnX';
 import DoubleThinAppLayout from '@elements/layouts/DoubleThinAppLayout';
-import { H1, P, Title } from '@elements/type';
+import Stack from '@elements/layouts/Stack';
+import { H1, P, Text, Title } from '@elements/type';
 import Page from '@patterns/chrome/Page';
 import Navigation from '@root/patterns/chrome/Navigation';
+import Rule from '@root/elements/marks/Rule';
+import Inline from '@root/elements/layouts/Inline';
+import TwoColumnLayout from '@root/elements/layouts/TwoColumnLayout';
 
 type HeroSceneKey = 'rainier';
 
@@ -489,45 +493,56 @@ function SocialLinks() {
           </a>
         );
       })}
-      <span className={styles.socialCaption}>&lt;&lt;&lt; say hi!</span>
     </nav>
   );
 }
 
 function HomePage(props) {
   return (
-    <Page title="Elijah Seed-Arita" description="The personal blog of Elijah Seed Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
+    <Page title="elijah's website" description="The personal blog of Elijah Seed-Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
       <main className={styles.root}>
-        <DoubleThinAppLayout
-          left={
-            <div>
+        <TwoColumnLayout
+          children={
+            <Stack gap={9}>
               <HeroSceneCanvas />
               {props.posts.length ? (
                 <>
-                  <br />
                   {props.posts.map((post) => (
                     <React.Fragment key={post.id}>
                       <PostPreview post={post} />
-                      <br />
                     </React.Fragment>
                   ))}
                 </>
               ) : null}
-            </div>
+            </Stack>
           }
-          right={
-            <div className={styles.heroGraphicText}>
-              <Title style={{ marginLeft: '-0.005em' }}>elijah seed-arita's</Title>
-              <H1 style={{ marginLeft: '-0.03em' }}>WEBSITE</H1>
-              <br />
-              <P>
-                sup, i'm a developer from kaua&#x02BB;i, and i am an engineering partner at the very cool <a href="https://internet.dev">INTDEV</a> company in seattle!
-              </P>
-              <br />
-              <P>here you might find my creations, thoughts, and tutorials. it's a bit empty right now, but i will be adding content over time!</P>
-              <br />
-              <SocialLinks />
-            </div>
+          sidebar={
+            <Stack gap={8}>
+              <Stack gap={7}>
+                <SocialLinks />
+                <Stack>
+                  <P style={{ lineHeight: 1 }}>elijah seed-arita's</P>
+                  <H1 style={{ letterSpacing: '0.1em' }}>WEBSITE</H1>
+                </Stack>
+              </Stack>
+              <Rule full variant="double" />
+              <Stack gap={5}>
+                <P>resources</P>
+                <Stack>
+                  <P>
+                    <a href="https://internet.dev" target="_blank">
+                      intdev // my company!
+                    </a>
+                  </P>
+                  <P>
+                    <a href="https://github.com/internet-development/nextjs-css-agent-components">this site's template</a>
+                  </P>
+                  <P>
+                    <a href="https://txt.dev">this site's cms</a>
+                  </P>
+                </Stack>
+              </Stack>
+            </Stack>
           }
         />
       </main>

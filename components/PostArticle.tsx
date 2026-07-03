@@ -2,7 +2,9 @@ import * as React from 'react';
 
 import type { BlogPost, PostSlateNode } from '@common/posts';
 import ImageBlock from '@elements/visuals/ImageBlock';
-import { H1, P, SubText, Text, Title } from '@elements/type';
+import { H1, P, Text, Title } from '@elements/type';
+import Stack from '@root/elements/layouts/Stack';
+import Rule from '@root/elements/marks/Rule';
 
 function renderPostInline(node: PostSlateNode, key: React.Key): React.ReactNode {
   if (node.type === 'link' && node.url) {
@@ -71,27 +73,18 @@ function renderPostBlock(node: PostSlateNode, key: React.Key): React.ReactNode {
 
 export default function PostArticle(props: { post: BlogPost }) {
   return (
-    <article>
-      <H1>{props.post.title}</H1>
-      <br />
-      {props.post.updatedAtLabel ? (
-        <>
-          <SubText>updated on {props.post.updatedAtLabel}</SubText>
-          <br />
-        </>
-      ) : null}
-      {props.post.description ? (
-        <>
-          <P>{props.post.description}</P>
-          <br />
-        </>
-      ) : null}
-      {props.post.editorContent.children.map((node, index) => (
-        <React.Fragment key={index}>
-          {renderPostBlock(node, index)}
-          <br />
-        </React.Fragment>
-      ))}
-    </article>
+    <Stack gap={9}>
+      <Stack>
+        <H1 style={{ textTransform: 'lowercase' }}>{props.post.title}</H1>
+        {props.post.createdAtLabel ? <P style={{ textTransform: 'lowercase' }}>{props.post.createdAtLabel}</P> : null}
+      </Stack>
+      <Rule variant="double" full />
+      <Stack gap={4}>
+        {props.post.description ? <P>{props.post.description}</P> : null}
+        {props.post.editorContent.children.map((node, index) => (
+          <React.Fragment key={index}>{renderPostBlock(node, index)}</React.Fragment>
+        ))}
+      </Stack>
+    </Stack>
   );
 }

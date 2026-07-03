@@ -1,21 +1,22 @@
 .root {
   min-height: calc(100dvh - 48px);
-  max-width: 1248px;
   margin: 0 auto 0 auto;
+  padding-block: 64px;
+  padding-inline: 24px;
+  flex-wrap: wrap;
 
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 72px;
 }
 
 .left {
-  max-width: 188px;
-  width: 100%;
+  width: 12em;
   align-self: stretch;
 }
 
 .right {
-  min-width: 10%;
-  width: 100%;
+  width: 32em;
   align-self: stretch;
 }

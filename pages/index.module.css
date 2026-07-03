@@ -1,5 +1,4 @@
 .root {
-  min-height: 100dvh;
 }
 
 .heroGraphic {
@@ -27,8 +26,8 @@
 }
 
 .socialIcon {
-  width: 2rem;
-  height: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   flex-shrink: 0;
 
   &:hover {
@@ -37,8 +36,6 @@
 }
 
 .socialCaption {
-  margin-left: 1.5rem;
   cursor: default;
-  opacity: 0.2;
   user-select: none;
 }
