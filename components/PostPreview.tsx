@@ -13,7 +13,7 @@ export default function PostPreview(props: { post: BlogPostPreview }) {
   return (
     <article className={styles.root}>
       <SectionWithAside aside={previewImage}>
-        <a href={`/${props.post.id}`} className={styles.link}>
+        <a href={`/${props.post.slug || props.post.id}`} className={styles.link}>
           <Stack gap={3}>
             <P>
               <span className={styles.title}>{props.post.title}</span>

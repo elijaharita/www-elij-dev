@@ -1,17 +1,16 @@
-import styles from './index.module.css';
+'use client';
+
+import styles from './HomePageClient.module.css';
 
 import * as React from 'react';
 
-import * as Posts from '@common/posts';
 import PostPreview from '@components/PostPreview';
 import HandDrawnBluesky from '@elements/icons/social/HandDrawnBluesky';
 import HandDrawnThreads from '@elements/icons/social/HandDrawnThreads';
 import HandDrawnX from '@elements/icons/social/HandDrawnX';
-import AppLayout from '@elements/layouts/AppLayout';
 import SectionWithAside from '@elements/sections/SectionWithAside';
 import Stack from '@elements/layouts/Stack';
 import { H1, P } from '@elements/type';
-import Page from '@patterns/chrome/Page';
 import Rule from '@root/elements/marks/Rule';
 import WideAppLayout from '@root/elements/layouts/WideAppLayout';
 
@@ -496,60 +495,46 @@ function SocialLinks() {
   );
 }
 
-function HomePage(props) {
+export default function HomePageClient(props) {
   return (
-    <Page title="elijah's website" description="The personal blog of Elijah Seed-Arita." url="https://www.elij.dev" image="https://www.elij.dev/opengraph-image.webp" isNotOpenSourceExample>
-      <main className={styles.root}>
-        <WideAppLayout>
-          <Stack gap={9}>
-            <SectionWithAside
-              aside={
-                <Stack gap={8}>
-                  <Stack gap={7}>
-                    <SocialLinks />
-                    <Stack>
-                      <P style={{ lineHeight: 1 }}>elijah seed-arita's</P>
-                      <H1 style={{ letterSpacing: '0.1em' }}>WEBSITE</H1>
-                    </Stack>
-                  </Stack>
-                  <Rule full variant="double" />
-                  <Stack gap={5}>
-                    <P>resources</P>
-                    <Stack>
-                      <P target="_blank" href="https://internet.dev">
-                        intdev // my company!
-                      </P>
-                      <P target="_blank" href="https://github.com/internet-development/nextjs-css-agent-components">
-                        this site's template
-                      </P>
-                      <P target="_blank" href="https://txt.dev">
-                        this site's cms
-                      </P>
-                    </Stack>
+    <main className={styles.root}>
+      <WideAppLayout>
+        <Stack gap={9}>
+          <SectionWithAside
+            aside={
+              <Stack gap={8}>
+                <Stack gap={7}>
+                  <SocialLinks />
+                  <Stack>
+                    <P style={{ lineHeight: 1 }}>elijah seed-arita's</P>
+                    <H1 style={{ letterSpacing: '0.1em' }}>WEBSITE</H1>
                   </Stack>
                 </Stack>
-              }
-            >
-              <HeroSceneCanvas />
-            </SectionWithAside>
-            {props.posts.map((post) => (
-              <PostPreview key={post.id} post={post} />
-            ))}
-          </Stack>
-        </WideAppLayout>
-      </main>
-    </Page>
+                <Rule full variant="double" />
+                <Stack gap={5}>
+                  <P>resources</P>
+                  <Stack>
+                    <P target="_blank" href="https://internet.dev">
+                      intdev // my company!
+                    </P>
+                    <P target="_blank" href="https://github.com/internet-development/nextjs-css-agent-components">
+                      this site's template
+                    </P>
+                    <P target="_blank" href="https://txt.dev">
+                      this site's cms
+                    </P>
+                  </Stack>
+                </Stack>
+              </Stack>
+            }
+          >
+            <HeroSceneCanvas />
+          </SectionWithAside>
+          {props.posts.map((post) => (
+            <PostPreview key={post.id} post={post} />
+          ))}
+        </Stack>
+      </WideAppLayout>
+    </main>
   );
 }
-
-export async function getStaticProps() {
-  const posts = await Posts.getBlogPostPreviews();
-
-  return {
-    props: {
-      posts,
-    },
-  };
-}
-
-export default HomePage;

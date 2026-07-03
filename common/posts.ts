@@ -45,6 +45,10 @@ export type BlogPostPreviewImage = {
 
 export type BlogPostPreview = Pick<BlogPost, 'id' | 'slug' | 'title' | 'description' | 'snippet' | 'createdAt' | 'updatedAt' | 'createdAtLabel' | 'updatedAtLabel' | 'previewImage'>;
 
+export function getBlogPostPath(post: Pick<BlogPost, 'id' | 'slug'>): string {
+  return post.slug || post.id;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -194,7 +198,9 @@ async function fetchJson(route: string, init?: RequestInit): Promise<unknown> {
   return response.json();
 }
 
-export async function getBlogPosts(): Promise<BlogPost[]> {
+async function fetchBlogPosts(): Promise<BlogPost[]> {
+  'use cache';
+
   try {
     const result = await fetchJson(`${Constants.API}/posts`, {
       method: 'POST',
@@ -214,24 +220,18 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   }
 }
 
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  return fetchBlogPosts();
+}
+
 export async function getBlogPostPreviews(): Promise<BlogPostPreview[]> {
   const posts = await getBlogPosts();
   return posts.map(toBlogPostPreview);
 }
 
-export async function getBlogPostById(id: string): Promise<BlogPost | null> {
-  if (Utilities.isEmpty(id)) return null;
+export async function getBlogPostByPath(path: string): Promise<BlogPost | null> {
+  if (Utilities.isEmpty(path)) return null;
 
-  try {
-    const result = await fetchJson(`${Constants.API}/posts/${id}`, {
-      method: 'GET',
-      headers: REQUEST_HEADERS,
-    });
-
-    if (!isRecord(result)) return null;
-
-    return normalizeBlogPost(result.data);
-  } catch {
-    return null;
-  }
+  const posts = await getBlogPosts();
+  return posts.find((post) => getBlogPostPath(post) === path) ?? null;
 }
