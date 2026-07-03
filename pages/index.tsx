@@ -529,16 +529,14 @@ function HomePage(props) {
               <Stack gap={5}>
                 <P>resources</P>
                 <Stack>
-                  <P>
-                    <a href="https://internet.dev" target="_blank">
-                      intdev // my company!
-                    </a>
+                  <P target="_blank" href="https://internet.dev">
+                    intdev // my company!
                   </P>
-                  <P>
-                    <a href="https://github.com/internet-development/nextjs-css-agent-components">this site's template</a>
+                  <P target="_blank" href="https://github.com/internet-development/nextjs-css-agent-components">
+                    this site's template
                   </P>
-                  <P>
-                    <a href="https://txt.dev">this site's cms</a>
+                  <P target="_blank" href="https://txt.dev">
+                    this site's cms
                   </P>
                 </Stack>
               </Stack>

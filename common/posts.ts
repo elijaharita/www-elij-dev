@@ -35,9 +35,15 @@ export type BlogPost = {
   editorContent: {
     children: PostSlateNode[];
   };
+  previewImage: BlogPostPreviewImage | null;
 };
 
-export type BlogPostPreview = Pick<BlogPost, 'id' | 'slug' | 'title' | 'description' | 'snippet' | 'createdAt' | 'updatedAt' | 'createdAtLabel' | 'updatedAtLabel'>;
+export type BlogPostPreviewImage = {
+  src: string;
+  alt: string;
+};
+
+export type BlogPostPreview = Pick<BlogPost, 'id' | 'slug' | 'title' | 'description' | 'snippet' | 'createdAt' | 'updatedAt' | 'createdAtLabel' | 'updatedAtLabel' | 'previewImage'>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -103,6 +109,37 @@ export function getPostTextFromNodes(nodes: PostSlateNode[]): string {
     .trim();
 }
 
+function getPostPreviewImageFromNode(node: PostSlateNode): BlogPostPreviewImage | null {
+  if (node.type === 'image') {
+    const src = node.src || node.url || '';
+
+    if (!Utilities.isEmpty(src)) {
+      return {
+        src,
+        alt: node.alt || '',
+      };
+    }
+  }
+
+  if (!node.children) return null;
+
+  for (const child of node.children) {
+    const image = getPostPreviewImageFromNode(child);
+    if (image) return image;
+  }
+
+  return null;
+}
+
+function getPostPreviewImageFromNodes(nodes: PostSlateNode[]): BlogPostPreviewImage | null {
+  for (const node of nodes) {
+    const image = getPostPreviewImageFromNode(node);
+    if (image) return image;
+  }
+
+  return null;
+}
+
 function normalizeBlogPost(value: unknown): BlogPost | null {
   if (!isRecord(value)) return null;
 
@@ -132,6 +169,7 @@ function normalizeBlogPost(value: unknown): BlogPost | null {
     editorContent: {
       children,
     },
+    previewImage: getPostPreviewImageFromNodes(children),
   };
 }
 
@@ -146,6 +184,7 @@ function toBlogPostPreview(post: BlogPost): BlogPostPreview {
     updatedAt: post.updatedAt,
     createdAtLabel: post.createdAtLabel,
     updatedAtLabel: post.updatedAtLabel,
+    previewImage: post.previewImage,
   };
 }
 

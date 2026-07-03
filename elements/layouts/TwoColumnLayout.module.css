@@ -1,4 +1,7 @@
 .root {
+  --two-column-layout-sidebar-width: 12em;
+  --two-column-layout-gap: 72px;
+
   min-height: calc(100dvh - 48px);
   margin: 0 auto 0 auto;
   padding-block: 64px;
@@ -8,11 +11,11 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 72px;
+  gap: var(--two-column-layout-gap);
 }
 
 .left {
-  width: 12em;
+  width: var(--two-column-layout-sidebar-width);
   align-self: stretch;
 }
 

@@ -1,14 +1,39 @@
 .root {
-    text-decoration: none;
+  position: relative;
+  display: block;
+  text-decoration: none;
 
-    &:hover .title {
-        background: var(--theme-input-active);
-    }
+  &:hover .title {
+    background: var(--theme-input-active);
+  }
+
+  &:hover .previewImage {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 .title {
-    text-decoration: none;
-    color: var(--theme-text);
-    text-transform: lowercase;
-    background: var(--theme-foreground);
+  text-decoration: none;
+  color: var(--theme-text);
+  text-transform: lowercase;
+  background: var(--theme-foreground);
+}
+
+.previewImage {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--two-column-layout-gap, 72px));
+  width: var(--two-column-layout-sidebar-width, 12em);
+  height: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: 200ms ease all;
+}
+
+@media (max-width: 768px) {
+  .previewImage {
+    display: none;
+  }
 }

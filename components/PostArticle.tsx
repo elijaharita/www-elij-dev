@@ -73,12 +73,15 @@ function renderPostBlock(node: PostSlateNode, key: React.Key): React.ReactNode {
 
 export default function PostArticle(props: { post: BlogPost }) {
   return (
-    <Stack gap={9}>
-      <Stack>
-        <H1 style={{ textTransform: 'lowercase' }}>{props.post.title}</H1>
-        {props.post.createdAtLabel ? <P style={{ textTransform: 'lowercase' }}>{props.post.createdAtLabel}</P> : null}
+    <Stack gap={7}>
+      <Stack gap={5}>
+        <P href="/">&lt; back</P>
+        <Stack>
+          <H1 style={{ textTransform: 'lowercase' }}>{props.post.title}</H1>
+          {props.post.createdAtLabel ? <P style={{ textTransform: 'lowercase' }}>{props.post.createdAtLabel}</P> : null}
+        </Stack>
       </Stack>
-      <Rule variant="double" full />
+      <Rule variant="double" />
       <Stack gap={4}>
         {props.post.description ? <P>{props.post.description}</P> : null}
         {props.post.editorContent.children.map((node, index) => (
